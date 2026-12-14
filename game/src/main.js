@@ -417,7 +417,9 @@ window.addEventListener('keydown', ev => {
 // ---------- screenshot & test scenes (real game states, posed for the maker) ----------
 
 function poseCover() {
-  startMission(0);
+  // Boss-mission tableau: four lanterns lit, every shadow type on the board,
+  // Lancer selected with the exact damage forecast on the Gloom Brute.
+  startMission(4);
   const s = view.battle;
   const place = (kind, side, x, y, hp) => {
     const u = s.units.find(v => v.kind === kind && v.side === side);
@@ -425,21 +427,25 @@ function poseCover() {
     if (hp) u.hp = hp;
     return u;
   };
-  place('warden', 'hero', 3, 3, 24);
-  const lancer = place('lancer', 'hero', 4, 4, 19);
+  place('warden', 'hero', 3, 3, 26);
+  const lancer = place('lancer', 'hero', 5, 3, 19);
   place('archer', 'hero', 2, 2, 20);
-  place('keeper', 'hero', 3, 5, 22);
-  place('shade', 'shadow', 5, 4, 11);
-  place('skitter', 'shadow', 6, 2, 13);
+  place('keeper', 'hero', 3, 4, 22);
+  const brute = place('brute', 'shadow', 6, 3, 24);
+  place('wraith', 'shadow', 7, 1, 15);
+  place('spitter', 'shadow', 8, 5, 16);
   const shades = s.units.filter(u => u.kind === 'shade');
-  shades[1].x = 6; shades[1].y = 5; shades[1].slideX = 6; shades[1].slideY = 5; shades[1].hp = 16;
-  shades[2].x = 4; shades[2].y = 1; shades[2].slideX = 4; shades[2].slideY = 1; shades[2].hp = 9;
-  s.round = 3;
-  s.log = ['Warden holds the bright court.', 'Lancer can strike — hover shows exact damage.'];
+  shades[0].x = 5; shades[0].y = 0; shades[0].slideX = 5; shades[0].slideY = 0; shades[0].hp = 12;
+  shades[1].x = 5; shades[1].y = 5; shades[1].slideX = 5; shades[1].slideY = 5; shades[1].hp = 16;
+  s.round = 4;
+  s.log = ['The Gloom Brute drinks the light.', 'Lancer can strike — hover shows exact damage.'];
   s.selectedId = lancer.id;
-  view.cursor = { x: 4, y: 4 };
-  const c = tileCenter(5, 4);
+  view.cursor = { x: 5, y: 3 };
+  const c = tileCenter(6, 3);
   view.hover = { x: c.px, y: c.py };
+  const dmg = previewDamage(s, lancer, brute).total;
+  view.effects.push({ kind: 'ring', px: c.px, py: c.py, color: '#ffb35c', age: 0.25, life: 2.5 });
+  view.effects.push({ kind: 'float', px: c.px, py: c.py - 52, text: '-' + dmg, color: '#ffe28a', age: 0.1, life: 2.5, size: 30 });
   refreshSelection();
   view.focusUnit = lancer;
 }
